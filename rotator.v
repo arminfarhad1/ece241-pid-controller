@@ -1,14 +1,15 @@
+// rotator.v: the controller. Every tick: erase the old line, step the angle, draw the new line.
 module rotator (clock, resetn, ready, tick, ld_done, ld_start, step, erase);
 
     input clock, resetn;
-    input ready;        
-    input tick;       
-    input ld_done;      
-    output ld_start;   
-    output step;       
-    output erase;      
+    input ready;        // 1 when the VGA adapter has finished loading its background
+    input tick;         // 1 for one cycle each time it is time to move
+    input ld_done;      // 1 when line_drawer has finished a line
+    output ld_start;    // tells line_drawer to draw
+    output step;        // tells angle_counter to add 1
+    output erase;       // 1 while the line is being drawn in black
 
-    
+    // FSM states (one-hot)
     parameter S_INIT = 5'b00001, S_WAIT = 5'b00010, S_ERASE = 5'b00100, S_UPDATE = 5'b01000, S_DRAW = 5'b10000;
 
     reg [4:0] state;
